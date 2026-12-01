@@ -1,0 +1,340 @@
+
+<style>
+  #redex-setup {
+    max-width: 850px;
+    margin: 60px auto;
+    padding: 30px 20px;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+
+  #redex-setup .setup-card {
+    background: #101010;
+    border: 1px solid #481010;
+    border-radius: 18px;
+    padding: 35px 22px;
+    box-shadow: 0 0 25px #e0000020;
+    overflow: hidden;
+  }
+
+  #redex-setup h2 {
+    color: #ff3030;
+    font-family: Impact, sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    margin: 0 0 12px;
+    text-shadow: 0 0 15px #e00000;
+  }
+
+  #redex-setup p {
+    color: #aaa;
+    line-height: 1.6;
+  }
+
+  #redex-setup .setup-button {
+    border: 1px solid #ff3030;
+    border-radius: 8px;
+    padding: 13px 24px;
+    background: #c90000;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 8px;
+    transition: .2s;
+  }
+
+  #redex-setup .setup-button:hover {
+    background: #ff2020;
+    box-shadow: 0 0 18px #ff202077;
+    transform: translateY(-2px);
+  }
+
+  #redex-setup .secondary {
+    background: #181818;
+    border-color: #555;
+  }
+
+  #redex-setup .progress-track {
+    height: 7px;
+    background: #292929;
+    border-radius: 20px;
+    margin: 25px 0;
+    overflow: hidden;
+  }
+
+  #redex-setup .progress-fill {
+    height: 100%;
+    width: 0;
+    background: #ff2525;
+    box-shadow: 0 0 12px red;
+    transition: width .35s;
+  }
+
+  #redex-setup .question {
+    font-size: 22px;
+    color: white;
+    margin: 25px 0;
+  }
+
+  #redex-setup .answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  #redex-setup .answer {
+    background: #171717;
+    border: 1px solid #383838;
+    border-radius: 9px;
+    color: #eee;
+    padding: 16px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .2s;
+  }
+
+  #redex-setup .answer:hover {
+    border-color: #ff3030;
+  }
+
+  #redex-setup .answer.selected {
+    background: #350d0d;
+    border-color: #ff3030;
+    box-shadow: 0 0 12px #ff000033;
+    color: white;
+  }
+
+  #redex-setup .step {
+    color: #ff4444;
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  #redex-setup .hidden {
+    display: none !important;
+  }
+
+  #redex-setup .fade-in {
+    animation: redexSetupIn .35s ease both;
+  }
+
+  @keyframes redexSetupIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media(max-width: 520px) {
+    #redex-setup .answers {
+      grid-template-columns: 1fr;
+    }
+
+    #redex-setup h2 {
+      font-size: 30px;
+    }
+  }
+
+  @media(prefers-reduced-motion: reduce) {
+    #redex-setup *,
+    #redex-setup *::before {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<section id="redex-setup">
+  <div class="setup-card">
+
+    <div id="setup-intro">
+      <h2>GET STARTED</h2>
+      <p>
+        Let's personalize your Redex experience.
+        Answer 10 quick questions to get started.
+      </p>
+      <button class="setup-button" id="setup-begin">
+        GET STARTED →
+      </button>
+    </div>
+
+    <div id="setup-quiz" class="hidden">
+      <div class="step" id="setup-step">QUESTION 1 OF 10</div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="setup-progress"></div>
+      </div>
+
+      <div id="setup-content">
+        <h3 class="question" id="setup-question"></h3>
+        <div class="answers" id="setup-answers"></div>
+      </div>
+
+      <div style="margin-top:25px">
+        <button class="setup-button secondary" id="setup-back">
+          ← BACK
+        </button>
+        <button class="setup-button" id="setup-next" disabled>
+          NEXT →
+        </button>
+      </div>
+    </div>
+
+    <div id="setup-finish" class="hidden">
+      <h2>YOU'RE READY!</h2>
+      <p>Your Redex personalization setup is complete.</p>
+      <p id="setup-summary"></p>
+      <button class="setup-button" id="setup-restart">
+        START AGAIN
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<script>
+(() => {
+  const questions = [
+    {
+      q: "What's your favourite gaming category?",
+      a: ["Horror", "Adventure", "Simulator", "Fighting"]
+    },
+    {
+      q: "What's your favourite Roblox game?",
+      a: ["Brookhaven", "Blox Fruits", "Fisch", "Other games"]
+    },
+    {
+      q: "Which website theme do you prefer?",
+      a: ["Dark", "Light", "Black and red", "Automatic"]
+    },
+    {
+      q: "What's your favourite accent colour?",
+      a: ["Red", "Blue", "Purple", "Green"]
+    },
+    {
+      q: "Which Redex features interest you most?",
+      a: ["Downloads", "Scripts", "Tutorials", "Community"]
+    },
+    {
+      q: "How do you prefer learning?",
+      a: ["Video tutorials", "Written guides", "Quick steps", "Trial and error"]
+    },
+    {
+      q: "How should Redex notify you about updates?",
+      a: ["On the website", "Discord", "Both", "No notifications"]
+    },
+    {
+      q: "How often do you visit Redex?",
+      a: ["Every day", "A few times a week", "Sometimes", "First visit"]
+    },
+    {
+      q: "What matters most to you?",
+      a: ["Speed", "Design", "Features", "Simplicity"]
+    },
+    {
+      q: "What should Redex improve?",
+      a: ["More features", "Better design", "More tutorials", "More games"]
+    }
+  ];
+
+  const root = document.getElementById("redex-setup");
+  const intro = root.querySelector("#setup-intro");
+  const quiz = root.querySelector("#setup-quiz");
+  const finish = root.querySelector("#setup-finish");
+  const questionText = root.querySelector("#setup-question");
+  const answersBox = root.querySelector("#setup-answers");
+  const progress = root.querySelector("#setup-progress");
+  const step = root.querySelector("#setup-step");
+  const next = root.querySelector("#setup-next");
+  const back = root.querySelector("#setup-back");
+
+  let current = 0;
+  let selections = Array(questions.length).fill("");
+
+  function showQuestion() {
+    const item = questions[current];
+
+    step.textContent = `QUESTION ${current + 1} OF 10`;
+    progress.style.width = `${((current + 1) / 10) * 100}%`;
+    questionText.textContent = item.q;
+
+    answersBox.innerHTML = "";
+    item.a.forEach(answer => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "answer";
+      button.textContent = answer;
+
+      if (selections[current] === answer) {
+        button.classList.add("selected");
+      }
+
+      button.addEventListener("click", () => {
+        selections[current] = answer;
+
+        answersBox.querySelectorAll(".answer").forEach(b => {
+          b.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+        next.disabled = false;
+      });
+
+      answersBox.appendChild(button);
+    });
+
+    next.disabled = !selections[current];
+    next.textContent = current === 9 ? "FINISH ✓" : "NEXT →";
+    back.style.visibility = current === 0 ? "hidden" : "visible";
+
+    const content = root.querySelector("#setup-content");
+    content.classList.remove("fade-in");
+    void content.offsetWidth;
+    content.classList.add("fade-in");
+  }
+
+  root.querySelector("#setup-begin").addEventListener("click", () => {
+    intro.classList.add("hidden");
+    quiz.classList.remove("hidden");
+    showQuestion();
+  });
+
+  next.addEventListener("click", () => {
+    if (!selections[current]) return;
+
+    if (current < 9) {
+      current++;
+      showQuestion();
+    } else {
+      localStorage.setItem(
+        "redex_preferences",
+        JSON.stringify(
+          questions.map((item, i) => ({
+            question: item.q,
+            answer: selections[i]
+          }))
+        )
+      );
+
+      quiz.classList.add("hidden");
+      finish.classList.remove("hidden");
+
+      root.querySelector("#setup-summary").textContent =
+        "Your answers have been saved in this browser.";
+    }
+  });
+
+  back.addEventListener("click", () => {
+    if (current > 0) {
+      current--;
+      showQuestion();
+    }
+  });
+
+  root.querySelector("#setup-restart").addEventListener("click", () => {
+    current = 0;
+    selections = Array(questions.length).fill("");
+    finish.classList.add("hidden");
+    intro.classList.remove("hidden");
+  });
+})();
+</script>
